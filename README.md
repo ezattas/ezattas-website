@@ -28,7 +28,7 @@ Qualquer hospedagem estática serve: GitHub Pages, Netlify, Vercel, Cloudflare P
 
 ## O que ajustar antes de publicar
 
-- **E-mail de contato**: `contato@ezattas.com.br` é um exemplo e aparece duas vezes no `index.html`, no link e no `action` do formulário.
+- **E-mail de contato**: `contact@ezattas.com`, que aparece duas vezes no `index.html`, no link e no `action` do formulário.
 - **Formulário**: como não há backend, o envio abre o aplicativo de e-mail do visitante com a mensagem pronta. Para receber os envios direto, troque o tratamento em `assets/js/main.js` por um serviço de formulários ou por um endpoint próprio.
 - **Textos**: as soluções por setor são exemplos genéricos. Troque-as por casos reais quando houver.
 - **Cores**: ficam nas variáveis do início de `styles.css` (`--amber`, `--teal`, `--violet`, entre outras).
