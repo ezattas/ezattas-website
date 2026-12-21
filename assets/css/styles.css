@@ -346,6 +346,14 @@ a { color: inherit; }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .footer-inner .brand-name { font-size: 1.1rem; }
 .footer-tag, .footer-copy { margin: 0; color: var(--muted); font-size: .9rem; }
+.footer-legal {
+  flex-basis: 100%;
+  display: flex; flex-wrap: wrap; gap: .4rem 2rem;
+  margin: .5rem 0 0; padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: .8rem; color: var(--muted);
+}
+.footer-legal span { white-space: nowrap; }
 
 /* ---------- Animações ---------- */
 
