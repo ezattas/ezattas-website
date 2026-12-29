@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="eZattas">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#141c25" stroke="#253242" stroke-width="2"/>
-  <path d="M18 19h28L18 45h28" fill="none" stroke="#f2b33d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18" cy="19" r="4.5" fill="#3dd6c6"/>
-  <circle cx="46" cy="19" r="4.5" fill="#f2b33d"/>
-  <circle cx="18" cy="45" r="4.5" fill="#f2b33d"/>
-  <circle cx="46" cy="45" r="4.5" fill="#9b8cff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511 100" role="img" aria-label="ezattas"><path fill="#3f6bff" d="M10 38A26 26 0 0 1 36 12H72V32A26 26 0 0 1 46 58H10Z"/><path fill="#b4c5ff" d="M28 68A26 26 0 0 1 54 42H90V62A26 26 0 0 1 64 88H28Z"/><path fill="#fff" d="M30 58A26 26 0 0 1 54 42H70A26 26 0 0 1 46 58Z"/><g transform="translate(116 21.5)"><path fill="#fff" transform="translate(0)" d="M0 24A24 24 0 0 1 24 0H56V37H20V46H56V62H0ZM20 25H37V15H30A10 10 0 0 0 20 25Z"/><path fill="#fff" transform="translate(61)" d="M0 16A16 16 0 0 1 16 0H56V19L31 46H56A16 16 0 0 1 40 62H0V43L25 16H0Z"/><path fill="#fff" transform="translate(122)" d="M2 0H56V62H0V44A20 20 0 0 1 20 24H36V15H2ZM19 48H37V37H29A10 10 0 0 0 19 47Z"/><path fill="#fff" transform="translate(183)" d="M8 -17H28V0H48V-17H68V0H80V16H68V37A8 8 0 0 0 76 45H80V62H72A24 24 0 0 1 48 38V16H28V37A8 8 0 0 0 36 45H40V62H32A24 24 0 0 1 8 38V16H0V0H8Z"/><path fill="#fff" transform="translate(268)" d="M2 0H56V62H0V44A20 20 0 0 1 20 24H36V15H2ZM19 48H37V37H29A10 10 0 0 0 19 47Z"/><path fill="#fff" transform="translate(329)" d="M0 21A21 21 0 0 1 21 0H56V15H20V24H56V41A21 21 0 0 1 35 62H0V47H36V38H0Z"/></g></svg>
