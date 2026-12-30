@@ -27,92 +27,101 @@
   var vigia = new IntersectionObserver(function (es) { es.forEach(function (e) { menu.forEach(function (a) { if (a.hash === "#" + e.target.id) { if (e.isIntersecting) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); } }); }); }, { rootMargin: "-45% 0px -54% 0px" });
   menu.forEach(function (a) { vigia.observe(document.querySelector(a.hash)); });
 
-  /* ---------- Formas de pontos: [x, y, z, cor] em -1..1 ---------- */
-  function ruido() { return [G() * 2.2, G() * 1.3, G(), (R() * 3) | 0]; }
-  function olho(i, N) {
-    var u = i / N, a, r;
-    if (u < 0.32) { var x = R() * 2 - 1, cima = R() < 0.55, k = Math.pow(1 - x * x, 0.8); return [x * 1.12, (cima ? -0.56 : 0.46) * k + G() * 0.016, 0, cima ? 3 : 1]; }
-    a = Math.round(R() * 46) / 46 * TAU; r = 0.17 + Math.pow(R(), 0.8) * 0.25; if (u > 0.86) { a = R() * TAU; r = R() < 0.6 ? 0.425 : 0.165; }
-    return [Math.cos(a) * r, Math.sin(a) * r - 0.03, 0.06, r > 0.42 ? 3 : r < 0.21 ? 4 : r < 0.32 ? 2 : 1, 1];
-  }
-  function linha(i, N) { var x = R() * 2.3 - 1.15, perto = i < N * 0.42, y = -0.42 * Math.sin(x * 3 + 0.35) - x * 0.12; return [x, y + (perto ? 0 : G() * 0.4), perto ? 0.1 : G() * 0.5, perto ? 4 : (R() * 3) | 0]; }
-  // sorteia pontos dentro de um desenho feito num canvas escondido; a cor sai da tinta usada
-  function amostra(larg, alt, pinta, esc, prof) {
-    var o = document.createElement("canvas"); o.width = larg; o.height = alt;
-    var x = o.getContext("2d", { willReadFrequently: true }); pinta(x);
-    var d = x.getImageData(0, 0, larg, alt).data, l = [];
-    for (var j = 0; j < larg * alt; j++) if (d[j * 4 + 3] > 128) l.push(j);
-    return function () {
-      var j = l[(R() * l.length) | 0], t = d[j * 4];
-      return [((j % larg) + R() - larg / 2) * esc, (((j / larg) | 0) + R() - alt / 2) * esc, prof ? prof(j % larg, (j / larg) | 0) : G() * 0.12, t > 220 ? 4 : t > 160 ? 3 : t > 100 ? 2 : t > 50 ? 1 : 0];
+  /* ---------- Nuvem de pontos em 3D (WebGL): formas que se desfazem umas nas outras ---------- */
+  var VS = `attribute vec3 p0,n0,p1,n1;attribute vec2 e0,e1;attribute float ord;uniform float t,g,a0,a1,m0,m1,px,inc;uniform vec4 L;uniform vec3 mouse;varying vec3 cor;varying float al;
+float mais;vec3 gira(vec3 v,float a){float inc=inc+mais;v=vec3(v.x*cos(a)+v.z*sin(a),v.y,v.z*cos(a)-v.x*sin(a));return vec3(v.x,v.y*cos(inc)-v.z*sin(inc),v.z*cos(inc)+v.y*sin(inc));}
+vec3 rampa(float k){vec3 a=vec3(.045,.075,.19),b=vec3(.13,.24,.68),c=vec3(.25,.42,1.),d=vec3(.71,.78,1.),f=vec3(1.);k=clamp(k,0.,1.);return k<.3?mix(a,b,k/.3):k<.58?mix(b,c,(k-.3)/.28):k<.85?mix(c,d,(k-.58)/.27):mix(d,f,(k-.85)/.15);}
+float alt(vec2 q){return .20*sin(q.x*3.1+t*1.1)*cos(q.y*2.7-t*.7)+.13*sin(q.x*5.3-q.y*4.1+t*1.3)+.34*exp(-dot(q-vec2(.35,-.1),q-vec2(.35,-.1))*5.)-.30*exp(-dot(q-vec2(-.45,.15),q-vec2(-.45,.15))*6.);}
+// posição, brilho e tamanho de um ponto numa forma: 0 cérebro, 1 rede, 2 olho, 3 texto, 4 padrão, 5 relevo
+void forma(float m,vec3 p,vec3 n,vec2 e,float a,out vec3 q,out float k,out float tam){
+ mais=m>4.5?.42:0.;if(m>4.5){float tw=p.x*.9+sin(t*.4)*.3;p=vec3(p.x,-p.z*sin(tw),p.z*cos(tw));float h=alt(p.xz);p.y+=h;float d=.03;n=normalize(vec3(alt(p.xz-vec2(d,0.))-alt(p.xz+vec2(d,0.)),2.*d,alt(p.xz-vec2(0.,d))-alt(p.xz+vec2(0.,d))));e.x=.34+h*.95;}
+ else if(m>3.5){float o=sin(p.y*9.-t*2.4)*.5+.5;p*=1.+.09*o;e.x*=.55+.75*o;}
+ vec3 N=gira(n,a);q=gira(p,a);vec3 olho=normalize(vec3(0.,0.,3.6)-q);float fr=dot(N,olho),lam=max(0.,dot(N,normalize(vec3(-.55,.75,.6))));tam=1.;
+ if(m<.5){float con=pow(1.-max(0.,fr),3.),pul=pow(.5+.5*sin(t*1.9-p.x*4.-p.y*2.5+p.z*1.5),14.);k=.05+pow(lam,1.2)*.6+con*.34;k*=1.-min(1.,e.x*1.05)*.82;k+=(e.y-.5)*.16*(1.-e.x)+pul*.45*(1.-e.x*.8)*step(.3,e.y);tam=2.9*(.72+.5*e.y)*(1.-e.x*.3);if(fr<-.12)tam=0.;}
+ else if(m<1.5){if(e.y<0.){k=.42+.35*pow(.5+.5*sin(t*1.3+p.x*4.+p.y*3.),4.);tam=2.6;}else{float d=fract(e.y-t*.22-e.x*7.),z=pow(max(0.,1.-d*4.),2.);k=.44+.5*z;tam=2.3+z*1.5;}}
+ else if(m<2.5){float r=length(p.xy);k=e.x*(.62+.38*sin(r*17.-t*1.5));tam=2.5;}
+ else if(m<3.5){k=e.x*(.32+.36*smoothstep(-.8,.9,q.z));tam=1.9;}
+ else if(m<4.5){k=e.x*(.42+lam*.75)*(.6+.4*sin(e.y*37.+t*1.2));tam=2.4;}
+ else{k=(e.x+.1+lam*.3)*(.55+.45*sin(e.y*50.+p.x*2.+t));tam=2.3;}}
+void main(){vec3 q0,q1;float k0,k1,s0,s1;
+ forma(m0,p0,n0,e0,a0,q0,k0,s0);forma(m1,p1,n1,e1,a1,q1,k1,s1);
+ float r=fract(sin(ord*917.3)*4375.5),h=clamp(g*2.-ord*.6-r*.4,0.,1.);h=h*h*(3.-2.*h);float v=sin(h*3.14159);
+ vec3 q=mix(q0,q1,h);q+=v*vec3(sin(q.y*3.+ord*7.+t*.6)*.16,cos(q.x*2.6+r*3.+t*.6)*.22,sin(q.x*2.4+r*5.)*.34);
+ // partes da forma estão sempre evaporando: a névoa passeia por ela
+ vec3 c=q*1.55+vec3(t*.21,-t*.16,t*.13);float ne=sin(c.x+sin(c.y*1.3))*.5+sin(c.y*1.1+c.z+1.7)*.5,M=smoothstep(-.12,.75,ne),solto=.012+.55*pow(r,7.)+M*(.04+.32*r*r);
+ vec3 fl=vec3(sin(q.y*5.1+r*40.+t*.5)+sin(q.z*3.3-t*.4+r*9.),sin(q.z*4.7+r*31.-t*.45)+sin(q.x*3.9+t*.35),sin(q.x*4.3+r*23.+t*.4)+sin(q.y*3.1+r*5.))*.5;q+=fl*solto;al=mix(1.,.42,M)*(1.-.5*smoothstep(.1,.6,solto))*smoothstep(-1.3,.7,q.z+.35);
+ float k=mix(k0,k1,h)+v*.05,tam=mix(max(s0,h*2.4),max(s1,(1.-h)*2.4),h);if(h<=0.)tam=s0;if(h>=1.)tam=s1;
+ float z=3.6-q.z,s=2.62/z;vec2 P=vec2(q.x*L.x,(q.y+.10)*L.y)*s+L.zw,dm=(P-mouse.xy)*vec2(L.y/L.x,1.);float dd=length(dm);P+=normalize(dm+1e-5)*vec2(L.x/L.y,1.)*exp(-dd*dd*22.)*.075*mouse.z;gl_Position=vec4(P,0.,1.);gl_PointSize=px*tam*s*.82;cor=rampa(k);if(tam<=0.)al=0.;}`;
+  var FS = `precision highp float;varying vec3 cor;varying float al;void main(){vec2 u=gl_PointCoord*2.-1.;float b=smoothstep(1.,.35,length(u));gl_FragColor=vec4(cor*vec3(1.2,1.12,1.75)+.015,al*b);}`;
+  // 0 cérebro, 1 constelação, 2 anéis, 3 restos de escrita, 4 fios torcidos, 5 véu; cada uma com o próprio giro
+  var ANG=[t => Math.PI+.62-t*.26, t => .75-t*.13, t => .55-t*.14, t => .4-t*.2, t => .3+t*.16, t => -.35+t*.1];
+  var PARA = 2.6, TROCA = 3, CICLO = PARA + TROCA, N = innerWidth < 900 ? 15000 : 38000;
+  function nuvem(tela, fundo, lugar) {
+    var g = tela.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }); if (!g) return null;
+    function sh(tipo, s) { var o = g.createShader(tipo); g.shaderSource(o, s); g.compileShader(o); return o; }
+    var P = g.createProgram(), U = {}, B = [], W, H, d, L, mx = 0, my = 0, mz = 0, dentro = false, sx = 0, area = tela.parentNode;
+    g.attachShader(P, sh(g.VERTEX_SHADER, VS)); g.attachShader(P, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return null; g.useProgram(P);
+    ["t", "g", "a0", "a1", "m0", "m1", "px", "inc", "L", "mouse"].forEach(function (n) { U[n] = g.getUniformLocation(P, n); });
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE); g.clearColor(fundo[0], fundo[1], fundo[2], 1);
+    function buf(l) { var b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, l, g.STATIC_DRAW); return b; }
+    function usa(nome, tam, passo, ini) { var i = g.getAttribLocation(P, nome); if (i < 0) return; g.enableVertexAttribArray(i); g.vertexAttribPointer(i, tam, g.FLOAT, false, passo, ini); }
+    var o = new Float32Array(N); for (var i = 0; i < N; i++) o[i] = i / N; buf(o); usa("ord", 1, 0, 0);
+    function mede() { d = Math.min(devicePixelRatio || 1, 2); W = tela.clientWidth; H = tela.clientHeight; tela.width = W * d; tela.height = H * d; g.viewport(0, 0, tela.width, tela.height); L = lugar(W, H); }
+    mede();
+    area.addEventListener("pointermove", function (e) { var b = tela.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width * 2 - 1; my = 1 - (e.clientY - b.top) / b.height * 2; dentro = true; }, { passive: true });
+    area.addEventListener("pointerleave", function () { dentro = false; }); area.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") dentro = false; });
+    tela.addEventListener("webglcontextlost", function () { tela.classList.add("sem-gl"); });
+    return {
+      mede: mede, guarda: function (i, l) { B[i] = buf(l); }, tem: function (i) { return !!B[i]; },
+      // mistura a forma i (mg = 0) com a forma j (mg = 1)
+      desenha: function (t, i, j, mg, a0, a1) {
+        mz += ((dentro ? 1 : 0) - mz) * 0.06; sx += ((dentro ? mx - L.x : 0) - sx) * 0.04;
+        g.clear(g.COLOR_BUFFER_BIT); g.uniform1f(U.t, t); g.uniform1f(U.g, mg); g.uniform1f(U.a0, a0 + sx * 0.35); g.uniform1f(U.a1, a1 + sx * 0.35); g.uniform1f(U.m0, i); g.uniform1f(U.m1, j); g.uniform1f(U.inc, 0.2);
+        g.uniform1f(U.px, d * 1.5 * lim(H * L.e / 644, 0.72, 1.35) * (N < 20000 ? 1.25 : 1)); g.uniform4f(U.L, H / W * 1.118 * L.e, L.e, L.x, L.y); g.uniform3f(U.mouse, mx, my, mz);
+        [i, j].forEach(function (f, k) { g.bindBuffer(g.ARRAY_BUFFER, B[f]); usa("p" + k, 3, 32, 0); usa("n" + k, 3, 32, 12); usa("e" + k, 2, 32, 24); });
+        g.drawArrays(g.POINTS, 0, N);
+      }
     };
   }
-  var LOBOS = [["M300 36C205 34 108 78 68 168C44 228 56 286 104 304C146 318 190 300 228 276C246 264 262 252 268 236C262 190 296 150 290 108C288 82 298 60 300 36Z", -0.42], ["M314 36C392 36 452 62 490 112C470 150 452 180 440 222C392 214 330 226 282 240C278 196 310 156 304 112C302 84 312 60 314 36Z", 0.25], ["M500 124C540 170 556 226 540 276C530 306 500 320 470 312C456 290 448 262 452 232C462 186 482 154 500 124Z", 0.9], ["M436 236C392 228 330 240 284 254C240 272 200 304 168 316C150 326 150 350 172 366C212 394 290 396 350 380C400 368 446 346 458 318C446 294 436 266 436 236Z", -0.25], ["M470 328C500 332 528 322 536 308C552 340 540 384 500 400C456 414 410 404 396 380C430 368 456 352 470 328Z", 0.42, 9], ["M340 396C362 392 376 386 386 384C394 402 404 412 416 416C404 440 396 470 398 500L352 500C356 460 350 425 340 396Z", 1.4, 10]];
-  function cerebro() {
-    return amostra(600, 520, function (x) {
-      LOBOS.forEach(function (l, k) {
-        var p = l[2] || 19; x.save(); x.clip(new Path2D(l[0])); x.translate(300, 230); x.rotate(l[1]); x.lineWidth = p * 0.42;
-        for (var y = -420, n = 0; y < 420; y += p, n++) {
-          x.strokeStyle = ["#111", "#444", "#777", "#444", "#bbb"][(n + k) % 5]; x.beginPath();
-          for (var q = -420; q < 420; q += 8) x.lineTo(q, y + Math.sin(q / 15 + y * 0.02 + k) * p * 0.42);
-          x.stroke();
-        }
-        x.restore();
-      });
-    }, 0.0038, function (x, y) { var a = (x - 300) / 260, b = (y - 220) / 210; return Math.sqrt(Math.max(0, 1 - a * a - b * b)) * (R() < 0.5 ? 0.55 : -0.55); });
-  }
-  // sistema de Lorenz: regras simples, caminho imprevisível
-  var lor = (function () { var x = 0.1, y = 0, z = 0, l = [], t = 0.006; for (var i = 0; i < 9000; i++) { var a = 10 * (y - x), b = x * (28 - z) - y, d = x * y - 8 / 3 * z; x += a * t; y += b * t; z += d * t; if (i > 600) l.push([(x + y) / 34, (25 - z) / 23, (y - x) / 22]); } return l; })();
-  function caos(i) { var k = (R() * lor.length) | 0, p = lor[k]; return [p[0] * 0.8, p[1] * 0.8, p[2] * 0.8, i % 17 === 0 ? 4 : i % 5 === 0 ? 3 : i % 3, k]; }
-  function porque() { return amostra(600, 240, function (x) { x.fillStyle = "#fff"; x.font = "600 200px Sora, sans-serif"; x.textAlign = "center"; x.fillText("why", 300, 150); }, 0.0045); }
 
-  var CORES = ["#2b4fd0", "#3f6bff", "#7d9bff", "#b4c5ff", "#ffffff"], ALFA = [0.45, 0.8, 1];
-  // campo de pontos em um canvas; devolve a função que troca a forma
-  function campo(tela, N, geradores, lugar) {
-    var c = tela.getContext("2d"), W = 0, H = 0, L = {}, de = 0, para = 0, T = 1, mx = 0, my = 0, dentro = false, sx = 0, sy = 0;
-    var formas = geradores.map(function (f) { var l = []; for (var i = 0; i < N; i++) l.push(f(i, N)); return l; });
-    var px = new Float32Array(N), py = new Float32Array(N), pz = new Float32Array(N), at = new Float32Array(N), tm = new Float32Array(N), fs = new Float32Array(N);
-    for (var i = 0; i < N; i++) { px[i] = G() * 2.4; py[i] = G() * 1.5; at[i] = R(); tm[i] = 0.7 + R() * 0.8; fs[i] = R() * TAU; }
-    function mede() { var d = Math.min(devicePixelRatio || 1, 2); W = tela.clientWidth; H = tela.clientHeight; tela.width = W * d; tela.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); L = lugar(W, H); }
-    var area = tela.parentNode;
-    area.addEventListener("pointermove", function (e) { var b = tela.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; dentro = true; }, { passive: true });
-    area.addEventListener("pointerleave", function () { dentro = false; });
-    function desenha(dt, s) {
-      T = Math.min(1, T + dt / 1.7); var parado = !dt, k = parado ? 1 : 1 - Math.exp(-dt * 6), kc = 1 - Math.exp(-dt * 24), A = formas[de], B = formas[para], vista = [], q, i;
-      sx += ((dentro ? lim((mx - L.x) / W, -0.5, 0.5) : 0) - sx) * 0.05; sy += ((dentro ? lim((my - L.y) / H, -0.5, 0.5) : 0) - sy) * 0.05;
-      var ang = Math.sin(s * 0.25) * 0.16 + sx * 0.7, inc = -sy * 0.35, ca = Math.cos(ang), sa = Math.sin(ang), ci = Math.cos(inc), si = Math.sin(inc), ox = lim(sx * 0.8, -0.24, 0.24), oy = lim(sy * 0.35, -0.1, 0.1);
-      for (q = 0; q < 15; q++) vista.push([]);
-      function ponto(f, i) { var p = f[i]; return geradores[f === A ? de : para] === caos ? lor[(p[4] + (s * 38 | 0)) % lor.length].map(function (v) { return v * 0.8; }) : p; }
-      for (i = 0; i < N; i++) {
-        var g = sua(lim(T * 1.6 - at[i] * 0.6, 0, 1)), F = g < 0.5 ? A : B, ger = geradores[g < 0.5 ? de : para], b = ponto(B, i), a = g < 1 ? ponto(A, i) : b, w = tm[i];
-        var x = a[0] + (b[0] - a[0]) * g, y = a[1] + (b[1] - a[1]) * g, z = a[2] + (b[2] - a[2]) * g, r = Math.sin(g * Math.PI) * 0.35; x += Math.cos(fs[i] + g * 3) * r; y += Math.sin(fs[i] + g * 3) * r;
-        if (ger === olho && F[i][4]) { x += ox; y += oy; var pal = Math.pow(Math.max(0, 1 - x * x / 1.25), 0.8); if (g === 1 && (y < -0.54 * pal || y > 0.45 * pal)) w = 0; }
-        x += Math.sin(s * 0.5 + fs[i]) * 0.006; y += Math.cos(s * 0.43 + fs[i] * 2) * 0.006;
-        if (tela.id === "cerebro") w *= 0.8 + Math.pow(0.5 + 0.5 * Math.sin(s * 1.7 - x * 4.2 + y * 2), 6) * 0.95; // pulsos
-        var kk = ger === caos && g === 1 && !parado ? kc : k; px[i] += (x - px[i]) * kk; py[i] += (y - py[i]) * kk; pz[i] += (z - pz[i]) * kk; if (!w) continue;
-        var X = px[i] * ca + pz[i] * sa, Z = pz[i] * ca - px[i] * sa, Y = py[i] * ci - Z * si, e = 1 / (1 - Z * 0.28), u = L.x + X * L.e * e, v = L.y + Y * L.e * e;
-        if (dentro && ger !== olho) { var dx = u - mx, dy = v - my, dd = Math.sqrt(dx * dx + dy * dy) || 1; if (dd < 110) { var m = (1 - dd / 110) * 34; u += dx / dd * m; v += dy / dd * m; } }
-        vista[F[i][3] * 3 + (Z < -0.2 ? 0 : Z < 0.15 ? 1 : 2)].push(u, v, Math.max(1.3, w * e * L.p));
-      }
-      c.clearRect(0, 0, W, H);
-      for (q = 0; q < 15; q++) {
-        var p = vista[q]; if (!p.length) continue; c.globalAlpha = ALFA[q % 3]; c.fillStyle = CORES[(q / 3) | 0]; c.beginPath();
-        for (var j = 0; j < p.length; j += 3) { var t = p[j + 2], h = t / 2; if (c.roundRect) c.roundRect(p[j] - h, p[j + 1] - h, t, t, [h, 0, h, 0]); else c.rect(p[j] - h, p[j + 1] - h, t, t); } c.fill();
-      }
-    }
-    new ResizeObserver(function () { mede(); desenha(0, 3); }).observe(tela); mede(); if (calmo.matches) desenha(0, 3); anima(tela, desenha);
-    return function (n) { if (n === para) return; de = para; para = n; T = calmo.matches ? 1 : 0; if (calmo.matches) desenha(0, 3); };
+  // letras viram listas de pixels, que as formas usam como restos de escrita
+  function escrita() {
+    var w = 1500, h = 95, c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#fff";
+    return ["when does a pattern become an idea ", "what does a machine see in the dark ", "how does noise turn into meaning ", "why does any of it work at all "].map(function (t) {
+      x.clearRect(0, 0, w, h); x.font = "300 75px Sora, sans-serif"; x.save(); x.scale(w / x.measureText(t).width, 1); x.fillText(t, 0, 65); x.restore();
+      var p = x.getImageData(0, 0, w, h).data, l = []; for (var i = 0; i < w * h; i++) if (p[i * 4 + 3] > 128) l.push(i); return l;
+    });
   }
 
   function comeca() {
-    var fino = innerWidth < 900;
-    var troca = campo($("cerebro"), fino ? 1700 : 3400, [ruido, cerebro()], function (W, H) { return W > 900 ? { x: W * 0.71, y: H * 0.52, e: Math.min(W * 0.255, H * 0.5), p: 3.1 } : { x: W / 2, y: H * 0.34, e: Math.min(W * 0.42, H * 0.29), p: 2.4 }; });
-    troca(1);
-    var mostra = campo($("formas"), fino ? 1100 : 1700, [olho, linha, caos, porque()], function (W, H) { return { x: W / 2, y: H / 2, e: Math.min(W * 0.42, H * 0.56), p: fino ? 2.4 : 3 }; });
+    var ta = $("cerebro"), tb = $("formas");
+    var A = nuvem(ta, [0.0314, 0.0431, 0.0706], function (W, H) { return W > 900 ? { x: 0.415, y: 0, e: Math.min(1.05, 0.53 * W / H) } : { x: 0, y: 0.3, e: Math.min(0.72, 1.02 * W / H) }; });
+    var B = A && nuvem(tb, [0.0392, 0.0902, 0.2863], function (W, H) { return { x: 0, y: -0.05, e: Math.min(1, 0.9 * W / H) }; });
+    if (!A || !B) { ta.classList.add("sem-gl"); tb.classList.add("sem-gl"); return; }
+    var T = 0, chegou = -1;
+    function abertura(dt) {
+      if (chegou < 0) return; T += dt; var i = (T / CICLO | 0) % 6, u = T % CICLO, j = (i + 1) % 6; if (!A.tem(j)) j = i; // forma ainda não calculada: espera nesta
+      A.desenha(T, i, j, j === i ? 0 : Math.max(0, (u - PARA) / TROCA), ANG[i](u + TROCA), ANG[j](Math.max(0, u - PARA)));
+    }
+    // perguntas: cada uma acende uma forma
+    var FORMA = [2, 4, 5, 3], de = 2, para = 2, fila = -1, mg = 1, ts = [0, 0, 0, 0, 0, 0], tq = 0;
+    function perguntas(dt) {
+      if (!B.tem(de) || !B.tem(para)) return; tq += dt; ts[de] += dt; if (para !== de) ts[para] += dt; mg = Math.min(1, mg + dt / (fila < 0 ? 2.3 : 1));
+      if (mg === 1 && fila >= 0) { de = para; para = fila; fila = -1; mg = 0; ts[para] = 0; }
+      B.desenha(tq + 40, de, para, de === para ? 0 : mg, ANG[de](Math.sin(ts[de] * 0.12) * 5 + 2), ANG[para](Math.sin(ts[para] * 0.12) * 5 + 2));
+    }
+    function mostra(n) { n = FORMA[n]; if (!B.tem(n) || (fila < 0 ? n === para : n === fila)) return; if (n === para) { fila = -1; return; } if (calmo.matches) { de = para = n; mg = 1; perguntas(0); return; } fila = n; }
     var bs = [].slice.call(document.querySelectorAll(".lista button"));
     bs.forEach(function (b, i) { function vai() { bs.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); }); mostra(i); } b.addEventListener("click", vai); b.addEventListener("focus", vai); b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") vai(); }); });
+    function refaz() { A.mede(); B.mede(); abertura(0); perguntas(0); } new ResizeObserver(refaz).observe(ta); calmo.addEventListener("change", refaz);
+
+    var conta = new Worker("assets/js/formas.js");
+    conta.onmessage = function (m) { A.guarda(m.data.i, m.data.d); if (m.data.i > 1) B.guarda(m.data.i, m.data.d); if (m.data.i === 0) { chegou = 0; T = 0.4; ta.classList.add("pronta"); if (calmo.matches) abertura(0); } if (m.data.i === 2) { tb.classList.add("pronta"); if (calmo.matches) perguntas(0); } };
+    conta.onerror = function () { ta.classList.add("sem-gl"); };
+    conta.postMessage({ n: N, texto: escrita() });
+    anima(ta, abertura); anima(tb, perguntas);
   }
-  Promise.race([document.fonts.load("600 190px Sora", "why"), new Promise(function (r) { setTimeout(r, 1200); })]).then(comeca, comeca);
+  Promise.race([document.fonts.load("300 75px Sora", "why"), new Promise(function (r) { setTimeout(r, 1200); })]).then(comeca, comeca);
 
   /* ---------- Regressão: mínimos quadrados, recalculada a cada ponto ---------- */
   (function () {
