@@ -47,6 +47,7 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 4.5rem); line-height: 1.03; letter-spacing:
 .grade canvas { width: 100%; height: 350px; margin-bottom: 1.2rem; touch-action: pan-y; }
 .n-reg, .n-des { grid-column: span 7; } .n-dif, .n-pal { grid-column: span 5; } .n-red, .n-fra { grid-column: span 6; }
 #reg, #des, #red { cursor: pointer; }
+#dif { -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
 
 /* Perguntas */
 .perguntas { background: #0a1749; }
