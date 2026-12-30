@@ -189,9 +189,9 @@ void main(){vec3 q0,q1;float k0,k1,s0,s1;
 
   // 3. Palavras: um espaço que gira devagar; perto é parecido
   peca("pal", function () {
-    var D = [["rain", -0.75, -0.35, 0.1], ["river", -0.95, 0.02, -0.25], ["sea", -0.62, 0.22, 0.2], ["salt", -0.42, 0.55, 0.3], ["doubt", 0.55, -0.52, 0.15], ["question", 0.88, -0.25, -0.1], ["why", 0.42, 0.02, 0.4], ["maybe", 0.3, -0.62, -0.35], ["seed", 0.05, 0.62, -0.1], ["leaf", 0.42, 0.72, 0.2], ["tree", 0.62, 0.45, -0.3], ["memory", -0.1, -0.2, -0.45], ["dream", -0.22, -0.58, 0.2], ["night", -0.5, -0.72, -0.3]], foco = -1;
+    var D = [["rain", -0.75, -0.35, 0.1], ["river", -0.95, 0.02, -0.25], ["sea", -0.62, 0.22, 0.2], ["salt", -0.42, 0.55, 0.3], ["doubt", 0.55, -0.52, 0.15], ["question", 0.88, -0.25, -0.1], ["why", 0.42, 0.02, 0.4], ["maybe", 0.3, -0.62, -0.35], ["seed", 0.05, 0.62, -0.1], ["leaf", 0.42, 0.72, 0.2], ["tree", 0.62, 0.45, -0.3], ["memory", -0.1, -0.2, -0.45], ["dream", -0.12, -0.62, 0.2], ["night", -0.68, -0.8, -0.3]], foco = -1;
     var po = []; for (var i = 0; i < 260; i++) po.push([G() * 1.5, G() * 1.1, G() * 1.1]);
-    D.forEach(function (d) { d.b = 0.6; });
+    D.forEach(function (d) { d.b = 0.6; d.px = d.py = 0; });
     return { passo: function (c, W, H, dt, t, rato) {
       var a = Math.sin(t * 0.18) * 0.42 + (rato.em ? (rato.x / W - 0.5) * 0.3 * rato.forca : 0), ca = Math.cos(a), sa = Math.sin(a), E = Math.min(W * 0.4, H * 0.5);
       function proj(x, y, z) { var X = x * ca + z * sa, Z = z * ca - x * sa, e = 1.9 / (1.9 - Z); return [W / 2 + X * E * e, H / 2 + (y + Math.sin(t * 0.4 + x * 5) * 0.03) * E * 0.86 * e, Z, e]; }
@@ -201,9 +201,14 @@ void main(){vec3 q0,q1;float k0,k1,s0,s1;
       else foco = (t / 3.2 | 0) * 5 % D.length; // sem ponteiro, a atenção passeia sozinha
       function dist(i, j) { return Math.hypot(D[i][1] - D[j][1], D[i][2] - D[j][2], (D[i][3] - D[j][3]) * 0.7); }
       D.forEach(function (d, i) { var alvo = foco < 0 ? 0.55 : i === foco ? 1 : lim(1.2 - dist(i, foco), 0.52, 0.95); d.b += (alvo - d.b) * Math.min(1, dt * 4); });
-      c.lineWidth = 1.4; c.strokeStyle = "#7d9bff";
+      D.forEach(function (d, i) {
+        var tx = 0, ty = 0; if (foco >= 0 && i !== foco) { var q = dist(i, foco), dx = P[foco][0] - P[i][0], dy = P[foco][1] - P[i][1], l = Math.hypot(dx / 1.9, dy) || 1, m = 0.42 * Math.exp(-q * q * 1.9) * Math.max(0, 1 - 34 / l); tx = dx * m; ty = dy * m; }
+        var k = 1 - Math.exp(-dt * 2.6); d.px += (tx - d.px) * k; d.py += (ty - d.py) * k;
+      });
+      P.forEach(function (p, i) { p[0] += D[i].px; p[1] += D[i].py; });
+      c.lineWidth = 1.6; c.strokeStyle = "#7d9bff";
       for (i = 0; i < D.length; i++) for (j = i + 1; j < D.length; j++) { var q = dist(i, j); if (q > 0.72) continue; var A = P[i], B = P[j], dx = B[0] - A[0], dy = B[1] - A[1], f = Math.min(0.42, 26 / (Math.hypot(dx, dy) || 1)); c.globalAlpha = lim(1 - q / 0.72, 0, 1) * Math.max(D[i].b, D[j].b) * 1.5; c.beginPath(); c.moveTo(A[0] + dx * f, A[1] + dy * f); c.lineTo(B[0] - dx * f, B[1] - dy * f); c.stroke(); }
-      c.textAlign = "center"; c.textBaseline = "middle"; D.map(function (d, i) { return i; }).sort(function (a, b) { return P[a][2] - P[b][2]; }).forEach(function (i) { var p = P[i], b = D[i].b; c.font = (b > 0.93 ? 600 : 400) + " " + ((W < 380 ? 13 : 15.5) * p[3] * (0.9 + b * 0.28)).toFixed(1) + "px Sora, sans-serif"; c.fillStyle = b > 0.8 ? "#ffffff" : "#b4c5ff"; c.globalAlpha = lim(b * (0.85 + p[2] * 0.3) + 0.14, 0.3, 1); c.fillText(D[i][0], p[0], p[1]); });
+      c.textAlign = "center"; c.textBaseline = "middle"; D.map(function (d, i) { return i; }).sort(function (a, b) { return P[a][2] - P[b][2]; }).forEach(function (i) { var p = P[i], b = D[i].b; c.font = (b > 0.93 ? 600 : 400) + " " + ((W < 380 ? 15 : 19) * p[3] * (0.9 + b * 0.28)).toFixed(1) + "px Sora, sans-serif"; c.fillStyle = b > 0.8 ? "#ffffff" : "#b4c5ff"; c.globalAlpha = lim(b * (0.85 + p[2] * 0.3) + 0.14, 0.3, 1); c.fillText(D[i][0], p[0], p[1]); });
     } };
   });
 
@@ -234,20 +239,20 @@ void main(){vec3 q0,q1;float k0,k1,s0,s1;
     var N = 86, V = [], S = [], espera = 0, W0 = 1, H0 = 1;
     while (V.length < N) { var a = R() * TAU, r = Math.sqrt(R()), x = Math.cos(a) * r, y = Math.sin(a) * r, z = R(); if (V.every(function (v) { return Math.hypot(v.x - x, (v.y - y)) > 0.13; })) V.push({ x: x, y: y, z: z, e: 0, b: 0, d: 0, l: [] }); }
     V.forEach(function (v, i) { V.map(function (w, j) { return [Math.hypot(v.x - w.x, v.y - w.y), j]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(1, 5).forEach(function (o) { v.l.push({ p: o[1], k: G() * 0.35, d: o[0] }); }); });
-    function dispara(v) { v.b = 1; v.e = 0; v.d = 0.9; v.l.forEach(function (l) { if (S.length < 260) S.push({ a: v, l: l, p: 0 }); }); }
+    function dispara(v) { v.b = 1; v.e = 0; v.d = 1.7; v.l.forEach(function (l) { if (S.length < 260) S.push({ a: v, l: l, p: 0 }); }); }
     function pos(v) { return [W0 / 2 + v.x * W0 * 0.46, H0 / 2 + v.y * H0 * 0.42]; }
     function curva(A, B, k, u) { var mx = (A[0] + B[0]) / 2 - (B[1] - A[1]) * k, my = (A[1] + B[1]) / 2 + (B[0] - A[0]) * k, q = 1 - u; return [q * q * A[0] + 2 * q * u * mx + u * u * B[0], q * q * A[1] + 2 * q * u * my + u * u * B[1], mx, my]; }
     function perto(x, y) { return V.reduce(function (m, v) { var p = pos(v), q = pos(m); return Math.hypot(p[0] - x, p[1] - y) < Math.hypot(q[0] - x, q[1] - y) ? v : m; }); }
     return {
       mede: function (W, H) { W0 = W; H0 = H; }, toque: function (x, y) { dispara(perto(x, y)); },
       passo: function (c, W, H, dt, t, rato) {
-        espera -= dt; if (espera < 0) { espera = 0.6 + Math.random(); dispara(V[Math.random() * N | 0]); }
+        espera -= dt; if (espera < 0) { espera = 1.1 + Math.random() * 1.2; dispara(V[Math.random() * N | 0]); }
         if (rato.em && dt) { var v = perto(rato.x, rato.y); if (v.d <= 0 && Math.random() < dt * 5) dispara(v); }
-        V.forEach(function (v) { v.b *= Math.exp(-dt * 2.4); v.e *= Math.exp(-dt * 0.9); v.d -= dt; v.x += Math.sin(t * 0.5 + v.z * 40) * dt * 0.004; });
-        S = S.filter(function (s) { s.p += dt * 0.55 / (s.l.d + 0.12); if (s.p < 1) return true; var w = V[s.l.p]; if (w.d <= 0) { w.e += 0.42 + Math.random() * 0.2; if (w.e > 0.66) dispara(w); } return false; });
-        c.lineWidth = 1.1; c.strokeStyle = "#4a66b8"; V.forEach(function (v) { var A = pos(v); v.l.forEach(function (l) { var B = pos(V[l.p]), m = curva(A, B, l.k, 0.5); c.globalAlpha = 0.22 + (v.b + V[l.p].b) * 0.3; c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(m[2], m[3], B[0], B[1]); c.stroke(); }); });
-        c.globalCompositeOperation = "lighter"; S.forEach(function (s) { var A = pos(s.a), B = pos(V[s.l.p]); for (var k = 0; k < 6; k++) { var u = s.p - k * 0.045; if (u < 0) break; var q = curva(A, B, s.l.k, u); c.globalAlpha = 0.75 * (1 - k / 6); c.fillStyle = k ? "#5f82ff" : "#dbe4ff"; c.beginPath(); c.arc(q[0], q[1], 2.3 - k * 0.25, 0, TAU); c.fill(); } });
-        V.forEach(function (v) { var p = pos(v), r = 2.2 + v.z * 2.4; brilho(c, p[0], p[1], r + v.b * 2.4, v.b > 0.35 ? "#ffffff" : v.e > 0.3 ? "#9db6ff" : "#3f6bff", 0.6 + v.z * 0.35 + v.b * 0.4); });
+        V.forEach(function (v) { v.b *= Math.exp(-dt * 1.7); v.e *= Math.exp(-dt * 0.9); v.d -= dt; v.x += Math.sin(t * 0.5 + v.z * 40) * dt * 0.004; });
+        S = S.filter(function (s) { s.p += dt * 0.55 / (s.l.d + 0.12); if (s.p < 1) return true; var w = V[s.l.p]; if (w.d <= 0) { w.e += 0.5 + Math.random() * 0.36; if (w.e > 0.66) dispara(w); } return false; });
+        c.lineWidth = 1.1; c.strokeStyle = "#4a66b8"; V.forEach(function (v) { var A = pos(v); v.l.forEach(function (l) { var B = pos(V[l.p]), m = curva(A, B, l.k, 0.5); c.globalAlpha = 0.2 + (v.b + V[l.p].b) * 0.42; c.beginPath(); c.moveTo(A[0], A[1]); c.quadraticCurveTo(m[2], m[3], B[0], B[1]); c.stroke(); }); });
+        c.globalCompositeOperation = "lighter"; S.forEach(function (s) { var A = pos(s.a), B = pos(V[s.l.p]); for (var k = 0; k < 9; k++) { var u = s.p - k * 0.05; if (u < 0) break; var q = curva(A, B, s.l.k, u); c.globalAlpha = 0.9 * (1 - k / 9); c.fillStyle = k ? "#5f82ff" : "#dbe4ff"; c.beginPath(); c.arc(q[0], q[1], 3 - k * 0.22, 0, TAU); c.fill(); } });
+        V.forEach(function (v) { var p = pos(v), r = 2.2 + v.z * 2.4; brilho(c, p[0], p[1], r + v.b * 4.2, v.b > 0.35 ? "#ffffff" : v.e > 0.3 ? "#9db6ff" : "#3f6bff", 0.6 + v.z * 0.35 + v.b * 0.4); });
       }
     };
   });
