@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ezattas</title>
-  <meta name="description" content="ezattas is an artificial intelligence company.">
-  <meta name="theme-color" content="#07090e">
-  <meta property="og:title" content="ezattas">
-  <meta property="og:description" content="It starts as noise.">
+  <title>eZattas · Artificial intelligence</title>
+  <meta name="description" content="eZattas is an artificial intelligence company. Somewhere between noise and meaning.">
+  <meta name="theme-color" content="#080b12">
+  <meta property="og:title" content="eZattas">
+  <meta property="og:description" content="Somewhere between noise and meaning.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://ezattas.com/assets/img/compartilhar.png">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -16,23 +16,60 @@
   <script>document.documentElement.classList.add("js");</script>
   <script src="assets/js/main.js" defer></script>
 </head>
-<body class="campo">
-  <canvas id="pontos" aria-hidden="true"></canvas>
-  <a class="marca" href="#0" aria-label="ezattas, back to the start"><img src="assets/img/simbolo.svg" alt="" width="44" height="44"></a>
-  <nav class="passos" aria-label="Moments"></nav>
-  <main>
-    <h1 class="sr-only">ezattas, artificial intelligence</h1>
-    <section id="0"><p>It starts as noise.</p></section>
-    <section id="1"><p>Look longer.</p></section>
-    <section id="2"><p>A line appears.</p></section>
-    <section id="3"><p>Then a word.</p></section>
-    <section id="4"><p>Then a thought.</p></section>
-    <section id="5"><p>Then a question.</p></section>
-    <section id="6" class="fim">
-      <div class="assina"><img src="assets/img/nome.svg" alt="ezattas" width="338" height="80"><p>Artificial intelligence.</p></div>
-      <footer><a href="mailto:contact@ezattas.com">contact@ezattas.com</a><span>© <span data-year>2026</span> eZattas</span><span>CNPJ 70.147.283/0001-84</span><span>D&#8209;U&#8209;N&#8209;S 325402686</span></footer>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="eZattas, home"><img src="assets/img/logo.svg" alt="ezattas" width="176" height="34"></a>
+      <nav aria-label="Main"><a href="#notes">Notes</a><a href="#questions">Questions</a><a href="#about">About</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <canvas id="cerebro" role="img" aria-label="A brain made of thousands of small blue leaves"></canvas>
+      <div class="container"><h1>Somewhere between noise and meaning.</h1><p>eZattas is an artificial intelligence company.</p></div>
+    </section>
+
+    <section class="container notas" id="notes" aria-labelledby="t-notes">
+      <h2 id="t-notes">Notes</h2>
+      <div class="grade">
+        <article class="n-reg azul"><svg id="reg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A curve fitting itself to scattered points. Click to add points."></svg><h3>Every curve is a guess</h3><p>Add a point. Watch it change its mind.</p></article>
+        <article class="n-dif"><canvas id="dif" role="img" aria-label="A shape slowly emerging from random noise"></canvas><h3>Remove the noise</h3><p>Something was already there.</p></article>
+        <article class="n-pal"><svg id="pal" viewBox="0 0 560 400" role="img" aria-label="Words floating near other words with similar meaning"></svg><h3>Meaning is a distance</h3><p>Words drift toward what they resemble.</p></article>
+        <article class="n-des marinho"><svg id="des" viewBox="0 0 700 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Spheres rolling down a curve toward its lowest point. Click to drop another."></svg><h3>Learning is falling, carefully</h3><p>Drop one anywhere. Not all of them get there.</p></article>
+        <article class="n-red"><svg id="red" viewBox="0 0 620 400" role="img" aria-label="Signals crossing a neural network"></svg><h3>No one is in charge</h3><p>Touch a neuron. The rest will answer.</p></article>
+        <article class="n-fra"><div id="fra"><p id="frase"></p><div id="prob"></div></div><h3>One word at a time</h3><p>It never knows how the sentence ends.</p></article>
+      </div>
+    </section>
+
+    <section class="perguntas" id="questions" aria-labelledby="t-questions">
+      <div class="container">
+        <div><h2 id="t-questions">Questions we keep</h2>
+          <div class="lista" role="group" aria-label="Questions">
+            <button type="button" aria-pressed="true">What does a machine see when no one is looking?</button>
+            <button type="button" aria-pressed="false">When does a pattern become an idea?</button>
+            <button type="button" aria-pressed="false">Is predicting the same as understanding?</button>
+            <button type="button" aria-pressed="false">Why does it work at all?</button>
+          </div></div>
+        <canvas id="formas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="container sobre" id="about" aria-labelledby="t-about">
+      <h2 id="t-about">About</h2>
+      <p>We build models. Then we study what they notice, what they miss, and why.</p>
+      <ul><li>Artificial intelligence</li><li>Brazil</li><li>Since 2026</li></ul>
     </section>
   </main>
-  <span class="rola" aria-hidden="true"></span>
+
+  <footer class="site-footer">
+    <div class="container">
+      <img src="assets/img/logo.svg" alt="ezattas" width="145" height="28">
+      <a href="mailto:contact@ezattas.com">contact@ezattas.com</a>
+      <a href="rasant/privacidade/" hreflang="pt-BR">Rasant privacy policy</a>
+      <p>© <span data-year>2026</span> eZattas. CNPJ 70.147.283/0001-84. D&#8209;U&#8209;N&#8209;S 325402686.</p>
+    </div>
+  </footer>
 </body>
 </html>
