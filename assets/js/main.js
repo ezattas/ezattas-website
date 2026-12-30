@@ -182,11 +182,10 @@ void main(){vec3 q0,q1;float k0,k1,s0,s1;
         var o = lim(ordem * 1.5 - p[2] * 0.5 - m * 0.42, 0, 0.9), s = 1 - o, nx = Math.sin(w * 7 + t * 0.21) * 1.35 + Math.sin(p[1] * 3 + t * 0.5 + w) * 0.3, ny = Math.cos(w * 11 - t * 0.17) * 0.95 + Math.cos(p[0] * 3 - t * 0.4 + w) * 0.3;
         var x = a[0] * o + nx * s + Math.sin(t * 0.7 + w * 5) * 0.025, y = a[1] * o + ny * s + Math.cos(t * 0.6 + w * 4) * 0.025, giro = s * o * 2.2, cg = Math.cos(giro), sg = Math.sin(giro); p[0] += (x * cg - y * sg - p[0]) * k; p[1] += (x * sg + y * cg - p[1]) * k;
         var u = W / 2 + p[0] * E, v = H / 2 + p[1] * E; if (rato.forca > 0.02) { var dx = u - rato.x, dy = v - rato.y, d = Math.hypot(dx, dy) + 1, z = 30 * Math.exp(-d * d / 3600) * rato.forca; u += dx / d * z; v += dy / d * z; }
-        if (i % 6 === 0) { brilho(c, u, v, 3.4 + p[4] * 3.4, o > 0.45 && a[2] === 2 ? "#b4c5ff" : "#3f6bff", 0.062 - o * 0.034); continue; } // luz difusa
         g[(o > 0.5 ? a[2] : 0) * 3 + (m > 0.6 ? 0 : p[2] > 0.5 ? 1 : 2)].push(u, v, p[4] * (0.8 + o * 0.5));
       }
       c.globalCompositeOperation = "lighter";
-      for (q = 0; q < 9; q++) { c.fillStyle = ["#3557c4", "#4a74ff", "#b4c5ff"][q / 3 | 0]; c.globalAlpha = [0.26, 0.42, 0.62][q % 3]; c.beginPath(); for (j = 0; j < g[q].length; j += 3) { var r = g[q][j + 2]; c.moveTo(g[q][j] + r, g[q][j + 1]); c.arc(g[q][j], g[q][j + 1], r, 0, TAU); } c.fill(); }
+      for (q = 0; q < 9; q++) { c.fillStyle = ["#3557c4", "#4a74ff", "#b4c5ff"][q / 3 | 0]; c.globalAlpha = [0.34, 0.55, 0.8][q % 3]; c.beginPath(); for (j = 0; j < g[q].length; j += 3) { var r = g[q][j + 2]; c.moveTo(g[q][j] + r, g[q][j + 1]); c.arc(g[q][j], g[q][j + 1], r, 0, TAU); } c.fill(); }
     } };
   });
 
