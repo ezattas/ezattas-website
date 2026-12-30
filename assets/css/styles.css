@@ -44,19 +44,9 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 4.5rem); line-height: 1.03; letter-spacing:
 .grade article > p { margin-top: .35rem; color: var(--suave); }
 .grade .azul { background: #2f5bee; } .grade .marinho { background: var(--marinho); }
 .grade .azul > p { color: #e6ecff; } .grade .marinho > p { color: #c5d1fa; }
-.grade svg, .grade canvas, #fra { width: 100%; height: 330px; margin-bottom: 1.2rem; }
+.grade canvas { width: 100%; height: 350px; margin-bottom: 1.2rem; touch-action: pan-y; }
 .n-reg, .n-des { grid-column: span 7; } .n-dif, .n-pal { grid-column: span 5; } .n-red, .n-fra { grid-column: span 6; }
-#reg, #des, #red { cursor: pointer; touch-action: manipulation; }
-#reg .curva { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } #reg circle { fill: #0c1f66; } #reg .meu { fill: #fff; }
-#pal line { stroke: #35508f; stroke-width: 2; } #pal text { font: 500 21px Sora, sans-serif; fill: #dbe4ff; text-anchor: middle; } #pal .b { fill: #7d9bff; } #pal .c { fill: #fff; }
-#des .chao { fill: #17338f; } #des .borda { fill: none; stroke: #7d9bff; stroke-width: 4; } #des circle { fill: #fff; } #des .preso { fill: #7d9bff; }
-#red line { stroke: #2a3b66; stroke-width: 2; } #red .n { fill: #24408f; transition: fill .5s; } #red .on { fill: #dbe4ff; transition: none; } #red .s { fill: #7d9bff; }
-#fra { padding: 2.4rem 1.7rem 0; display: flex; flex-direction: column; gap: 1.6rem; }
-.grade #frase { padding: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; min-height: 2.6em; color: #fff; }
-#frase span { animation: entra .5s var(--suaviza); } #frase .novo { color: #7d9bff; }
-#prob { display: grid; gap: .6rem; } #prob div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; align-items: center; color: var(--suave); }
-#prob i { height: 12px; border-radius: 6px 0 6px 0; background: #35456e; transform-origin: 0 50%; animation: cresce .7s var(--suaviza); } #prob div:first-child { color: #fff; } #prob div:first-child i { background: var(--azul); }
-@keyframes entra { from { opacity: 0; } } @keyframes cresce { from { transform: scaleX(0); } }
+#reg, #des, #red { cursor: pointer; }
 
 /* Perguntas */
 .perguntas { background: #0a1749; }
@@ -76,7 +66,7 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 4.5rem); line-height: 1.03; letter-spacing:
 .site-footer .container { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.2rem; } .site-footer img { margin-right: auto; } .site-footer a { color: var(--texto); padding: .5rem 0; text-underline-offset: 4px; } .site-footer p { flex-basis: 100%; font-size: .86rem; }
 
 @media (max-width: 900px) {
-  .grade article { grid-column: span 12; } .grade svg, .grade canvas { height: auto; aspect-ratio: 7 / 4.4; } #fra { height: 280px; }
+  .grade article { grid-column: span 12; } .grade canvas { height: clamp(260px, 62vw, 350px); }
   .perguntas .container, .sobre { grid-template-columns: minmax(0, 1fr); } .sobre ul { grid-column: 1; } .perguntas canvas { order: -1; }
   .hero { height: min(calc(100svh - var(--header-h)), 760px); } .hero .container { justify-content: flex-end; padding-bottom: 2.4rem; }
 }
