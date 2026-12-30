@@ -166,24 +166,25 @@ void main(){vec3 q0,q1;float k0,k1,s0,s1;
     };
   });
 
-  // 2. Difusão: a poeira se organiza, segura a forma por um instante e se perde
+  // 2. Difusão: a poeira quase se organiza, nunca por inteiro, e volta a se perder
   peca("dif", function () {
-    var N = 2600, P = [], T = 0, ciclo = 8.5, alvos;
+    var N = innerWidth < 900 ? 3600 : 4600, P = [], T = 0, ciclo = 9.5, alvos;
     function duas() { var a = R() < 0.5, x, y; do { x = R() * 62; y = R() * 46; } while ((x < 26 && y < 26 && Math.hypot(26 - x, 26 - y) > 26) || (x > 36 && y > 20 && Math.hypot(x - 36, y - 20) > 26)); return [(x + (a ? 10 : 28) - 50) / 44, (y + (a ? 12 : 42) - 50) / 44, a ? 1 : 2]; }
-    function espiral() { var b = (R() * 3) | 0, u = Math.pow(R(), 0.7), a = b / 3 * TAU + u * 5.2; return [Math.cos(a) * u * 1.05 + G() * 0.05, Math.sin(a) * u * 0.8 + G() * 0.05, u < 0.35 ? 2 : 1]; }
-    function perfil() { var a = R() * TAU, u = R(); if (u < 0.55) return [Math.cos(a) * 1.02, Math.sin(a) * 0.46 * Math.pow(Math.abs(Math.sin(a)), 0.25), 1]; var r = u < 0.8 ? 0.4 : R() * 0.36; return [Math.cos(a) * r, Math.sin(a) * r, u < 0.8 ? 2 : 0]; }
-    alvos = [duas, espiral, perfil].map(function (f) { var l = []; for (var i = 0; i < N; i++) l.push(f()); return l; });
-    for (var i = 0; i < N; i++) P.push([G() * 1.5, G() * 1.2, R(), R() * TAU, 0.6 + R() * 0.9]);
+    function espiral() { var b = R() < 0.5 ? 0 : 1, u = Math.pow(R(), 0.62), a = b * Math.PI + u * 4.6; return [Math.cos(a) * u * 1.12 + G() * 0.1, Math.sin(a) * u * 0.74 + G() * 0.09, u < 0.4 ? 2 : 1]; }
+    function vazio() { var a = R() * TAU, r = 0.3 + Math.pow(R(), 1.7) * 0.85; return [Math.cos(a) * r * 1.12, Math.sin(a) * r * 0.66, r < 0.46 ? 2 : 1]; } // anel em volta de um vazio
+    alvos = [duas, espiral, vazio].map(function (f) { var l = []; for (var i = 0; i < N; i++) { var q = f(), e = 0.035 + 0.42 * Math.pow(R(), 3.2); l.push([q[0] + G() * e, q[1] + G() * e, q[2]]); } return l; });
+    for (var i = 0; i < N; i++) P.push([G() * 1.5, G() * 1.2, R(), R() * TAU, 0.35 + R() * R() * 0.85]);
     return { passo: function (c, W, H, dt, t, rato) {
-      T += dt; var f = T % ciclo, A = alvos[(T / ciclo | 0) % 3], ordem = sua(lim(f < 6 ? (f - 0.3) / 4 : 1 - (f - 6.4) / 2, 0, 1)), E = Math.min(W * 0.4, H * 0.42), k = 1 - Math.exp(-dt * (1 + ordem * 5)), g = [[], [], []];
+      T += dt; var f = T % ciclo, A = alvos[(T / ciclo | 0) % 3], ordem = 0.9 * sua(lim(f < 7 ? (f - 0.2) / 5 : 1 - (f - 7) / 2.4, 0, 1)), E = Math.min(W * 0.4, H * 0.42), k = 1 - Math.exp(-dt * (0.9 + ordem * 2.6)), g = [], q, j; for (q = 0; q < 9; q++) g.push([]);
       for (var i = 0; i < N; i++) {
-        var p = P[i], a = A[i], o = lim(ordem * 1.5 - p[2] * 0.5, 0, 1), s = 1 - o, w = p[3];
-        var nx = Math.sin(w * 7 + t * 0.21) * 1.35 + Math.sin(p[1] * 3 + t * 0.5 + w) * 0.25, ny = Math.cos(w * 11 - t * 0.17) * 0.95 + Math.cos(p[0] * 3 - t * 0.4 + w) * 0.25;
-        var x = a[0] * o + nx * s, y = a[1] * o + ny * s, giro = s * o * 2.2, cg = Math.cos(giro), sg = Math.sin(giro); p[0] += (x * cg - y * sg - p[0]) * k; p[1] += (x * sg + y * cg - p[1]) * k;
-        var u = W / 2 + p[0] * E, v = H / 2 + p[1] * E; if (rato.forca > 0.02) { var dx = u - rato.x, dy = v - rato.y, d = Math.hypot(dx, dy) + 1, m = 30 * Math.exp(-d * d / 3600) * rato.forca; u += dx / d * m; v += dy / d * m; }
-        g[o > 0.75 ? a[2] : 0].push(u, v, p[4] * (0.75 + o * 0.6));
+        var p = P[i], a = A[i], w = p[3], nev = Math.sin(a[0] * 2.3 + t * 0.33 + Math.sin(a[1] * 2.1 - t * 0.21)) * 0.5 + Math.sin(a[1] * 2.9 - t * 0.27 + 1.4) * 0.5, m = lim(nev * 1.25 + 0.15, 0, 1); // a névoa passeia e dissolve partes da forma
+        var o = lim(ordem * 1.5 - p[2] * 0.55 - m * 0.34, 0, 0.97), s = 1 - o, nx = Math.sin(w * 7 + t * 0.21) * 1.35 + Math.sin(p[1] * 3 + t * 0.5 + w) * 0.3, ny = Math.cos(w * 11 - t * 0.17) * 0.95 + Math.cos(p[0] * 3 - t * 0.4 + w) * 0.3;
+        var x = a[0] * o + nx * s + Math.sin(t * 0.7 + w * 5) * 0.025, y = a[1] * o + ny * s + Math.cos(t * 0.6 + w * 4) * 0.025, giro = s * o * 2.2, cg = Math.cos(giro), sg = Math.sin(giro); p[0] += (x * cg - y * sg - p[0]) * k; p[1] += (x * sg + y * cg - p[1]) * k;
+        var u = W / 2 + p[0] * E, v = H / 2 + p[1] * E; if (rato.forca > 0.02) { var dx = u - rato.x, dy = v - rato.y, d = Math.hypot(dx, dy) + 1, z = 30 * Math.exp(-d * d / 3600) * rato.forca; u += dx / d * z; v += dy / d * z; }
+        g[(o > 0.6 ? a[2] : 0) * 3 + (m > 0.6 ? 0 : p[2] > 0.5 ? 1 : 2)].push(u, v, p[4] * (0.8 + o * 0.5));
       }
-      c.globalCompositeOperation = "lighter"; ["#2c4db0", "#3f6bff", "#a9bdff"].forEach(function (cor, q) { c.fillStyle = cor; c.globalAlpha = 0.85; c.beginPath(); for (var j = 0; j < g[q].length; j += 3) { var r = g[q][j + 2]; c.rect(g[q][j] - r, g[q][j + 1] - r, r * 2, r * 2); } c.fill(); });
+      c.globalCompositeOperation = "lighter";
+      for (q = 0; q < 9; q++) { c.fillStyle = ["#3557c4", "#4a74ff", "#b4c5ff"][q / 3 | 0]; c.globalAlpha = [0.42, 0.62, 0.9][q % 3]; c.beginPath(); for (j = 0; j < g[q].length; j += 3) { var r = g[q][j + 2]; c.moveTo(g[q][j] + r, g[q][j + 1]); c.arc(g[q][j], g[q][j + 1], r, 0, TAU); } c.fill(); }
     } };
   });
 
